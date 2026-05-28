@@ -1,0 +1,6 @@
+{
+  "name": "Reconhecimento Facial e Controle de Acesso",
+  "description": "Aplicativo de reconhecimento facial em tempo real para controle de acessos, com suporte a exportações CSV, sincronização com Google Planilhas e transmissões OSC UDP.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

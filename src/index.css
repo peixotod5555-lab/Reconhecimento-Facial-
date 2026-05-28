@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;700;900&display=swap');
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Custom scanner laser animation for webcam stream */
+@keyframes scanner-down {
+  0% {
+    top: 0%;
+  }
+  50% {
+    top: 100%;
+  }
+  100% {
+    top: 0%;
+  }
+}
+
+.animate-scanner-down {
+  animation: scanner-down 3s infinite linear;
+}
+
+/* Custom styles for brutalist terminal windows */
+.cyber-card {
+  background-color: var(--color-zinc-950);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.cyber-card:hover {
+  border-color: rgba(6, 182, 212, 0.3);
+}
+
+.cyber-input {
+  background-color: var(--color-zinc-900);
+  border-bottom: 1.5px solid var(--color-zinc-700);
+  color: #ffffff;
+  outline: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.cyber-input:focus {
+  border-color: var(--color-cyan-500);
+  background-color: rgba(6, 182, 212, 0.05);
+}
+
+.cyber-btn-primary {
+  background-color: var(--color-cyan-500);
+  color: #000000;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.cyber-btn-primary:hover {
+  background-color: #ffffff;
+}
+
+.cyber-btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.cyber-btn-secondary:hover {
+  background-color: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+/* Custom scrollbar matching brutalist look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-zinc-950);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-zinc-800);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-cyan-500);
+}
