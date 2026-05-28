@@ -211,7 +211,7 @@ export default function App() {
                 Vision-OSC // v1.1
                 <span className="inline-flex px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-xs">Real-Time</span>
               </h1>
-              <p className="text-xs text-zinc-400 font-mono">RECONHECIMENTO BIOMÉTRICO LOCAL • SAÍDA OSC UDP • GOOGLE SHEETS CONTINUADO</p>
+              <p className="text-xs text-zinc-400 font-mono">MONITORAMENTO FACIAL NEURAL • SAÍDA OSC UDP • SINC PLANILHAS GOOGLE</p>
             </div>
           </div>
 

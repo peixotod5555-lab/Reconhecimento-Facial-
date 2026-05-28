@@ -22,7 +22,7 @@ export default function CameraDashboard({
   modelsLoaded,
   oscStatus
 }: CameraDashboardProps) {
-  const [isActive, setIsActive] = useState(false);
+  const [isActive, setIsActive] = useState(true);
   const [showMesh, setShowMesh] = useState(true);
   const [loadingMsg, setLoadingMsg] = useState('');
   const [liveMetrics, setLiveMetrics] = useState({
@@ -345,80 +345,111 @@ export default function CameraDashboard({
       {/* Main Monitoring Block */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Video Screen Layout */}
-        <div className="lg:col-span-8 bg-black border-2 border-white/10 overflow-hidden aspect-video relative flex flex-col justify-center items-center group">
-          
-          {/* Cyberpunk brackets overlays */}
-          <div className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-cyan-500 pointer-events-none z-15"></div>
-          <div className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-cyan-500 pointer-events-none z-15"></div>
-          <div className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-cyan-500 pointer-events-none z-15"></div>
-          <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-cyan-500 pointer-events-none z-15"></div>
+        {/* Consolidated Video Screen & Integrated Controls Layout */}
+        <div className="lg:col-span-8 bg-zinc-950 border border-white/10 p-5 relative flex flex-col gap-4">
+          <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400"></div>
+          <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-cyan-400"></div>
+          <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-cyan-400"></div>
+          <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-cyan-400"></div>
 
-          {isActive && (
-            <>
-              {/* Center scan coordinates line */}
-              <div className="absolute top-1/2 left-0 w-full h-[1px] bg-cyan-500/10 pointer-events-none z-10" />
-              <div className="absolute top-0 left-1/2 w-[1px] h-full bg-cyan-500/10 pointer-events-none z-10" />
-              <div className="absolute top-0 left-0 w-full h-[2px] bg-cyan-500/30 animate-scanner-down pointer-events-none z-15" />
-            </>
-          )}
-
-          {loadingMsg && (
-            <div className="absolute inset-0 bg-black/95 z-20 flex flex-col items-center justify-center text-zinc-200 font-mono">
-              <Loader2 className="w-8 h-8 animate-spin text-cyan-500 mb-2" />
-              <p className="text-xs uppercase tracking-widest">{loadingMsg}</p>
+          <div className="flex justify-between items-center pb-2 border-b border-white/5">
+            <h3 className="text-xs font-bold text-cyan-500 uppercase tracking-widest flex items-center gap-2">
+              <span className="w-1.5 h-3 bg-cyan-400 block animate-pulse"></span>
+              [ MONITOR FACIAL ]
+            </h3>
+            <div className="flex items-center gap-1.5">
+              <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-cyan-400 animate-pulse' : 'bg-rose-500'}`} />
+              <span className="text-[10px] text-zinc-500 uppercase">{isActive ? 'ATIVO' : 'DESCONECTADO'}</span>
             </div>
-          )}
+          </div>
 
-          {/* Active Overlay canvas projection */}
-          <canvas
-            ref={canvasRef}
-            className="absolute inset-y-0 w-full h-full object-cover z-10 scale-x-[-1]"
-          />
+          <div className="bg-black border-2 border-white/10 overflow-hidden aspect-video relative flex flex-col justify-center items-center group">
+            {/* Cyberpunk brackets overlays */}
+            <div className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-cyan-500 pointer-events-none z-15"></div>
+            <div className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-cyan-500 pointer-events-none z-15"></div>
+            <div className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-cyan-500 pointer-events-none z-15"></div>
+            <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-cyan-500 pointer-events-none z-15"></div>
 
-          {/* Core Video Element */}
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            playsInline
-            className="w-full h-full object-cover scale-x-[-1]"
-          />
+            {isActive && (
+              <>
+                {/* Center scan coordinates line */}
+                <div className="absolute top-1/2 left-0 w-full h-[1px] bg-cyan-500/10 pointer-events-none z-10" />
+                <div className="absolute top-0 left-1/2 w-[1px] h-full bg-cyan-500/10 pointer-events-none z-10" />
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-cyan-500/30 animate-scanner-down pointer-events-none z-15" />
+              </>
+            )}
 
-          {!isActive && (
-            <div className="absolute inset-0 bg-zinc-950 flex flex-col items-center justify-center text-zinc-400 p-6 z-20 font-mono">
-              <div className="p-4 bg-zinc-900 border border-cyan-500/30 text-cyan-400 mb-4 animate-pulse">
-                <EyeOff size={32} />
+            {loadingMsg && (
+              <div className="absolute inset-0 bg-black/95 z-20 flex flex-col items-center justify-center text-zinc-200 font-mono">
+                <Loader2 className="w-8 h-8 animate-spin text-cyan-500 mb-2" />
+                <p className="text-xs uppercase tracking-widest">{loadingMsg}</p>
               </div>
-              <h3 className="text-lg font-black text-white uppercase tracking-wider">[ MONITOR BIOMÉTRICO DESCONECTADO ]</h3>
-              <p className="text-xs text-zinc-500 text-center max-w-sm mt-1 mb-5 uppercase">
-                INICIE A CAPTURA PARA INICIALIZAR O RASTREAMENTO FACIAL NEURAL.
-              </p>
-              <button
-                onClick={() => setIsActive(true)}
-                disabled={!modelsLoaded}
-                className="px-6 py-3 border border-cyan-500 bg-cyan-500 hover:bg-white text-black hover:text-black font-bold uppercase text-xs tracking-widest transition-colors cursor-pointer flex items-center gap-2"
-              >
-                {!modelsLoaded ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play size={12} fill="currentColor" />}
-                {!modelsLoaded ? 'CARREGANDO PESOS...' : 'INICIAR MONITOR'}
-              </button>
-            </div>
-          )}
-        </div>
+            )}
 
-        {/* Telemetry sidebar & Controls */}
-        <div className="lg:col-span-4 flex flex-col gap-6 font-mono">
-          
-          {/* Active Control Panel Card */}
-          <div className="bg-zinc-950 p-5 border border-white/10 relative">
-            <h3 className="text-xs font-bold text-cyan-500 uppercase tracking-widest mb-4">[ CONTROLES DE SISTEMA ]</h3>
-            
-            <div className="mb-4 space-y-1.5">
-              <label className="block text-[8px] font-bold text-zinc-500 uppercase tracking-widest">Fonte de Vídeo Activa</label>
+            {/* Active Overlay canvas projection */}
+            <canvas
+              ref={canvasRef}
+              className="absolute inset-y-0 w-full h-full object-cover z-10 scale-x-[-1]"
+            />
+
+            {/* Core Video Element */}
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              className="w-full h-full object-cover scale-x-[-1]"
+            />
+
+            {!isActive && (
+              <div className="absolute inset-0 bg-zinc-950 flex flex-col items-center justify-center text-zinc-400 p-6 z-20 font-mono">
+                <div className="p-4 bg-zinc-900 border border-cyan-500/30 text-cyan-400 mb-4 animate-pulse">
+                  <EyeOff size={32} />
+                </div>
+                <h3 className="text-lg font-black text-white uppercase tracking-wider">[ MONITOR FACIAL DESCONECTADO ]</h3>
+                <p className="text-xs text-zinc-500 text-center max-w-sm mt-1 mb-5 uppercase">
+                  INICIE A CAPTURA PARA INICIALIZAR O RASTREAMENTO FACIAL NEURAL.
+                </p>
+                <button
+                  onClick={() => setIsActive(true)}
+                  disabled={!modelsLoaded}
+                  className="px-6 py-3 border border-cyan-500 bg-cyan-500 hover:bg-white text-black hover:text-black font-bold uppercase text-xs tracking-widest transition-colors cursor-pointer flex items-center gap-2"
+                >
+                  {!modelsLoaded ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play size={12} fill="currentColor" />}
+                  {!modelsLoaded ? 'CARREGANDO PESOS...' : 'INICIAR MONITOR'}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch bg-black/40 p-4 border border-white/5 font-mono">
+            {/* Activating / stopping button */}
+            <div className="sm:w-1/3 flex flex-col justify-center">
+              {isActive ? (
+                <button
+                  onClick={() => setIsActive(false)}
+                  className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase text-[10px] tracking-widest transition-colors cursor-pointer border border-rose-500/30 flex items-center justify-center gap-2"
+                >
+                  <Square size={12} fill="currentColor" /> PARAR MONITOR
+                </button>
+              ) : (
+                <button
+                  onClick={() => setIsActive(true)}
+                  disabled={!modelsLoaded}
+                  className="w-full py-2.5 bg-cyan-500 hover:bg-white text-black font-black uppercase text-[10px] tracking-widest transition-colors cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <Play size={12} fill="currentColor" /> INICIAR MONITOR
+                </button>
+              )}
+            </div>
+
+            {/* Device selection option */}
+            <div className="sm:w-1/3 flex flex-col gap-1">
+              <label className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">Fonte de Vídeo Ativa</label>
               <select
                 value={selectedDeviceId}
                 onChange={(e) => setSelectedDeviceId(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 py-2 pin-x px-2.5 text-[10px] focus:outline-none focus:border-cyan-500 rounded-none uppercase font-mono cursor-pointer"
+                className="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 py-1.5 px-2 text-[10px] focus:outline-none focus:border-cyan-500 rounded-none uppercase font-mono cursor-pointer"
               >
                 {devices.map((device, idx) => (
                   <option key={device.deviceId} value={device.deviceId} className="bg-zinc-950 text-white text-[10px]">
@@ -431,24 +462,8 @@ export default function CameraDashboard({
               </select>
             </div>
 
-            <div className="flex gap-2 flex-col">
-              {isActive ? (
-                <button
-                  onClick={() => setIsActive(false)}
-                  className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase text-[10px] tracking-widest transition-colors cursor-pointer border border-rose-500/30 flex items-center justify-center gap-2"
-                >
-                  <Square size={12} fill="currentColor" /> PARAR MONITOR
-                </button>
-              ) : (
-                <button
-                  onClick={() => setIsActive(true)}
-                  disabled={!modelsLoaded}
-                  className="w-full py-3 bg-cyan-500 hover:bg-white text-black font-black uppercase text-[10px] tracking-widest transition-colors cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <Play size={12} fill="currentColor" /> INICIAR MONITOR
-                </button>
-              )}
-
+            {/* Toggle Overlay mesh */}
+            <div className="sm:w-1/3 flex items-end">
               <button
                 onClick={() => setShowMesh(!showMesh)}
                 className={`w-full py-2.5 text-[10px] uppercase tracking-widest border transition-all cursor-pointer ${
@@ -461,6 +476,10 @@ export default function CameraDashboard({
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Telemetry sidebar */}
+        <div className="lg:col-span-4 flex flex-col gap-6 font-mono">
 
           {/* Active Detected Target Panel */}
           {isActive && activeRecognizedPeople.length > 0 && (
