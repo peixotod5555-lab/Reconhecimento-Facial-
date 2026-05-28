@@ -42,9 +42,15 @@ export default function CameraDashboard({
 
   // Keep latest mutable variables referenced to avoid closure staleness in loop
   const peopleRef = useRef(people);
+  const isActiveRef = useRef(isActive);
+
   useEffect(() => {
     peopleRef.current = people;
   }, [people]);
+
+  useEffect(() => {
+    isActiveRef.current = isActive;
+  }, [isActive]);
 
   const activeRecognizedPeople = people.filter(p => liveMetrics.recognizedNames.includes(p.name));
 
@@ -84,6 +90,7 @@ export default function CameraDashboard({
   }, [isActive, selectedDeviceId]);
 
   const startFeed = async () => {
+    if (!isActiveRef.current) return;
     setLoadingMsg("Iniciando fluxo de vídeo...");
     try {
       const constraints: MediaStreamConstraints = {
@@ -140,6 +147,10 @@ export default function CameraDashboard({
     let alreadyLoggedMap = new Map<string, number>(); // ID -> timestamp of last access log trigger (e.g. log once every 10 seconds to avoid spamming the database)
 
     const tick = async () => {
+      if (!isActiveRef.current) {
+        return;
+      }
+
       if (!videoRef.current || !canvasRef.current || videoRef.current.paused || videoRef.current.ended) {
         requestRef.current = requestAnimationFrame(tick);
         return;
@@ -256,7 +267,7 @@ export default function CameraDashboard({
       }
 
       // Continue tracking frame sequence
-      if (isActive) {
+      if (isActiveRef.current) {
         requestRef.current = requestAnimationFrame(tick);
       }
     };
@@ -264,7 +275,7 @@ export default function CameraDashboard({
     // Instantiate recurrent OSC Heartbeat Transmitter
     // It periodically posts the active frame tracking metrics to Node backend (runs on independent fast loop)
     heartbeatTimerRef.current = setInterval(async () => {
-      if (!isActive) return;
+      if (!isActiveRef.current) return;
       try {
         await fetch('/api/presence', {
           method: 'POST',

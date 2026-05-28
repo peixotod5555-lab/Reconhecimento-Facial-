@@ -49,6 +49,7 @@ export default function SettingsPanel({
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
   
   const [copiedScript, setCopiedScript] = useState(false);
+  const [copiedBridge, setCopiedBridge] = useState(false);
   const [currentDomain, setCurrentDomain] = useState('localhost:3000');
 
   useEffect(() => {
@@ -147,6 +148,56 @@ export default function SettingsPanel({
     navigator.clipboard.writeText(appsScriptCode);
     setCopiedScript(true);
     setTimeout(() => setCopiedScript(false), 2000);
+  };
+
+  const bridgeScriptCode = `# Save this file as cloud_bridge.py on your machine
+# Install requirements inside your local terminal: pip install websockets python-osc
+import asyncio
+import websockets
+import json
+from pythonosc import udp_client
+
+# Address/Port of your local TouchDesigner / Resolume / OSC target
+LOCAL_OSC_IP = "${host === '127.0.0.1' ? '127.0.0.1' : host}"
+LOCAL_OSC_PORT = ${port || 9000}
+
+# Cloud Server WebSocket Endpoint (Generated based on your live URL)
+CLOUD_WS_URL = "wss://${currentDomain}/api/osc-bridge"
+
+async def receive_osc_from_cloud():
+    client = udp_client.SimpleUDPClient(LOCAL_OSC_IP, LOCAL_OSC_PORT)
+    print("-----------------------------------------------------------------")
+    print("[*] PONTE DE REDE OSC WEB-LOCAL INICIADA...")
+    print(f"[*] Escutando eventos em: {CLOUD_WS_URL}")
+    print(f"[*] Encaminhando pacotes para UDP local em {LOCAL_OSC_IP}:{LOCAL_OSC_PORT}")
+    print("-----------------------------------------------------------------")
+    
+    while True:
+        try:
+            async with websockets.connect(CLOUD_WS_URL) as websocket:
+                print("[+] Conectado à nuvem! Encaminhando eventos em tempo real para seu receptor local...")
+                async for message in websocket:
+                    data = json.loads(message)
+                    if "address" in data and "args" in data:
+                        addr = data["address"]
+                        args = data["args"]
+                        client.send_message(addr, args)
+                        print(f"  [RELAI] {addr} -> {args}")
+        except Exception as e:
+            print(f"[-] Conexão interrompida ({e}). Tentando reconectar em 3 segundos...")
+            await asyncio.sleep(3)
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(receive_osc_from_cloud())
+    except KeyboardInterrupt:
+        print("\\n[*] Ponte finalizada pelo usuário.")
+`;
+
+  const copyBridgeToClipboard = () => {
+    navigator.clipboard.writeText(bridgeScriptCode);
+    setCopiedBridge(true);
+    setTimeout(() => setCopiedBridge(false), 2000);
   };
 
   return (
@@ -410,6 +461,58 @@ export default function SettingsPanel({
 
           <pre className="p-4 bg-black text-emerald-400 text-[10px] font-mono overflow-auto max-h-64 leading-relaxed border border-white/5 select-all">
             {appsScriptCode}
+          </pre>
+        </div>
+      </div>
+
+      {/* Copyable Guide for local Cloud-to-Local OSC Network Bridge */}
+      <div className="bg-zinc-950 border border-white/10 overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400"></div>
+        <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-cyan-400"></div>
+        <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-cyan-400"></div>
+        <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-cyan-400"></div>
+
+        <div className="p-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-black">
+          <div className="flex items-center gap-3">
+            <span className="p-2 bg-cyan-950/40 text-cyan-400 border border-cyan-500/20">
+              <Network size={18} />
+            </span>
+            <div>
+              <h2 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">[ PONTE DE REDE OSC LOCAL ]</h2>
+              <p className="text-[10px] text-zinc-500 uppercase mt-1">Conectar Nuvem com TouchDesigner / Resolume Local</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={copyBridgeToClipboard}
+            className="flex items-center gap-1.5 px-4 py-2 text-[10px] font-bold uppercase tracking-wider border border-white/20 hover:bg-white hover:text-black bg-black text-cyan-400 transition-colors cursor-pointer"
+          >
+            {copiedBridge ? <Check size={12} className="text-cyan-400" /> : <Copy size={12} />}
+            {copiedBridge ? 'COPIADO!' : 'COPIAR PONTE PYTHON'}
+          </button>
+        </div>
+
+        <div className="p-6 text-[11px] text-zinc-400 space-y-4">
+          <div className="p-4 bg-cyan-950/20 border border-cyan-800/30 text-zinc-350 rounded-none leading-relaxed space-y-2 uppercase text-[10px]">
+            <p className="font-bold text-cyan-400">⚡ PORQUE CORRER ESTA PONTE?</p>
+            <p>O aplicativo biométrico está rodando remotamente na nuvem (Google Cloud Run). Sendo assim, o servidor não possui acesso para disparar pacotes UDP diretamente para o IP local do seu computador desktop (como 127.0.0.1 ou IPs de rede local interna).</p>
+            <p>Para resolver isso sem precisar configurar firewalls complexos ou roteamento de IP público no seu roteador, disponibilizamos esta ponte WebSocket segura. O script roda localmente no seu computador, ouve as detecções enviadas pela nuvem via conexões ativas seguras e as converte em disparos UDP locais na porta {port || 9000} em tempo real!</p>
+          </div>
+
+          <ol className="list-decimal list-inside space-y-2.5 uppercase leading-relaxed text-zinc-400">
+            <li>Salve o código gerado como <strong>bridge.py</strong> em sua pasta de trabalho.</li>
+            <li>Abra o terminal do seu computador local e instale as bibliotecas necessárias para rodar o script:<br/>
+              <code className="p-1 px-2 mx-1 bg-black text-cyan-400 text-[10px] select-all border border-white/5">pip install websockets python-osc</code>
+            </li>
+            <li>Inicialize a ponte local executando o seguinte comando no seu terminal:<br/>
+              <code className="p-1 px-2 mx-1 bg-black text-cyan-400 text-[10px] select-all border border-white/5">python bridge.py</code>
+            </li>
+            <li>Pronto! Qualquer presença detectada pela câmera do navegador transmitirá informações biométricas instantâneas para seu projeto local do TouchDesigner ou Resolume Arena de forma totalmente automática.</li>
+          </ol>
+
+          <pre className="p-4 bg-black text-cyan-400 text-[10px] font-mono overflow-auto max-h-64 leading-relaxed border border-white/5 select-all">
+            {bridgeScriptCode}
           </pre>
         </div>
       </div>
