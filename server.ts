@@ -6,13 +6,9 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
-import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import OSC from 'osc-js';
 import { WebSocketServer, WebSocket } from "ws";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = 3000;
@@ -20,7 +16,7 @@ const PORT = 3000;
 app.use(express.json({ limit: '10mb' }));
 
 // Database File Path
-const DB_DIR = path.join(__dirname, 'data');
+const DB_DIR = path.join(process.cwd(), 'data');
 const DB_PATH = path.join(DB_DIR, 'db.json');
 
 // Ensure data directory and database file exist
