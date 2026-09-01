@@ -15,7 +15,9 @@ import {
   LogIn, 
   LogOut, 
   Info, 
-  ArrowUpRight 
+  ArrowUpRight,
+  Terminal,
+  Download
 } from 'lucide-react';
 import { AppSettings } from '../types';
 import { createSpreadsheet } from '../services/googleDriveService';
@@ -514,6 +516,58 @@ if __name__ == "__main__":
           <pre className="p-4 bg-black text-cyan-400 text-[10px] font-mono overflow-auto max-h-64 leading-relaxed border border-white/5 select-all">
             {bridgeScriptCode}
           </pre>
+        </div>
+      </div>
+
+      {/* Guide for Running 100% Locally on PC/Mac */}
+      <div className="bg-zinc-950 border border-white/10 overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400"></div>
+        <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-cyan-400"></div>
+        <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-cyan-400"></div>
+        <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-cyan-400"></div>
+
+        <div className="p-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-black">
+          <div className="flex items-center gap-3">
+            <span className="p-2 bg-cyan-950/40 text-cyan-400 border border-cyan-500/20">
+              <Terminal size={18} />
+            </span>
+            <div>
+              <h2 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">[ EXECUTAR PROJETO 100% LOCALMENTE ]</h2>
+              <p className="text-[10px] text-zinc-500 uppercase mt-1">Windows (.BAT) &amp; macOS / Linux (.COMMAND)</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 text-[11px] text-zinc-400 space-y-4">
+          <div className="p-4 bg-zinc-900/80 border border-white/10 text-zinc-300 rounded-none leading-relaxed space-y-2 uppercase text-[10px]">
+            <p className="font-bold text-cyan-400">🖥️ COMO EXECUTAR TUDO NO SEU PRÓPRIO COMPUTADOR:</p>
+            <p>Ao rodar localmente, o servidor Node.js dispara pacotes OSC via UDP diretamente para o seu software (TouchDesigner, Resolume, Max/MSP) em <code className="text-cyan-400 bg-black px-1.5 py-0.5 border border-white/10">127.0.0.1:{port || 9000}</code> com latência zero e sem necessidade de conexão externa.</p>
+          </div>
+
+          <ol className="list-decimal list-inside space-y-3 uppercase leading-relaxed text-zinc-400">
+            <li>
+              <strong>1. Baixar o código:</strong> No menu superior direito do Google AI Studio, clique nos três pontinhos ou em <strong>Exportar como ZIP</strong> (ou clone via Git).
+            </li>
+            <li>
+              <strong>2. Ter o Node.js instalado:</strong> Se ainda não tiver, baixe e instale a versão LTS do <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer" className="text-cyan-400 underline font-bold">Node.js (https://nodejs.org)</a>.
+            </li>
+            <li>
+              <strong>3. Execução Rápida (1 clique):</strong>
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 bg-black border border-white/10">
+                  <span className="text-cyan-400 font-bold block mb-1">🪟 NO WINDOWS:</span>
+                  Dê um duplo clique no arquivo <strong className="text-white">iniciar_windows.bat</strong> que criamos na pasta raiz do projeto. Ele instala as dependências e abre o navegador automaticamente.
+                </div>
+                <div className="p-3 bg-black border border-white/10">
+                  <span className="text-cyan-400 font-bold block mb-1">🍎 NO MAC / LINUX:</span>
+                  Dê um duplo clique em <strong className="text-white">iniciar_mac.command</strong> (ou rode <code className="text-cyan-400 bg-zinc-900 px-1">npm install &amp;&amp; npm run dev</code> no terminal).
+                </div>
+              </div>
+            </li>
+            <li>
+              <strong>4. Testar os Sinais OSC:</strong> Abra o TouchDesigner ou Resolume escutando a porta UDP <strong>{port || 9000}</strong> e inicie a câmera. As presenças e IDs serão emitidos diretamente na sua placa de rede local!
+            </li>
+          </ol>
         </div>
       </div>
 
